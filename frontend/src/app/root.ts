@@ -17,9 +17,7 @@ import { Form } from './form';
       flex-direction: column;
       justify-content: center;
       min-height: 100vh;
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 2rem 1rem;
+      padding: 1rem;
     }
 
     h1 {

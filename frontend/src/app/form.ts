@@ -63,7 +63,8 @@ import { ShortenIcon } from './shorten-icon';
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0.75rem;
+      height: 3rem;
+      width: 3rem;
       cursor: pointer;
     }
   `,

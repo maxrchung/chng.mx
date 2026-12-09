@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { CheckIcon } from './check-icon';
 import { CopyIcon } from './copy-icon';
 import { ShortenIcon } from './shorten-icon';
+import { Spinner } from './spinner';
 
 type FormState =
   | { kind: 'idle' }
@@ -10,7 +11,7 @@ type FormState =
   | { kind: 'success'; shortUrl: string };
 
 @Component({
-  imports: [ShortenIcon, CopyIcon, CheckIcon],
+  imports: [ShortenIcon, CopyIcon, CheckIcon, Spinner],
   selector: 'mx-form',
   template: `
     @let current = state();
@@ -29,13 +30,13 @@ type FormState =
       </button>
     </form>
 
-    <div class="result" aria-live="polite">
+    <div aria-live="polite">
       @switch (current.kind) {
         @case ('loading') {
-          <span class="spinner" role="status" aria-label="Shortening"></span>
+          <mx-spinner />
         }
         @case ('error') {
-          <p class="error" role="alert">{{ current.message }}</p>
+          <p role="alert">{{ current.message }}</p>
         }
         @case ('success') {
           <a
@@ -123,7 +124,7 @@ type FormState =
       cursor: pointer;
     }
 
-    .result {
+    div {
       display: flex;
       align-items: flex-start;
       gap: 0.75rem;
@@ -131,21 +132,7 @@ type FormState =
       margin-top: 1rem;
     }
 
-    .spinner {
-      width: 1.5rem;
-      height: 1.5rem;
-      border: 0.5rem solid var(--fg);
-      background: var(--text);
-      animation: spin 1s ease-in-out infinite;
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    .error {
+    p {
       color: var(--fg);
     }
   `,

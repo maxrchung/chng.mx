@@ -5,37 +5,31 @@ import { Form } from './form';
   imports: [Form],
   selector: 'mx-root',
   template: `
-    <main class="container">
+    <main>
       <h1>chng.mx</h1>
-      <p class="subtitle">Paste a long link to shorten it.</p>
+      <p class="subtitle">Hola. This is link shortener.</p>
       <mx-form />
     </main>
   `,
   styles: `
-    :host {
+    main {
       display: flex;
+      flex-direction: column;
       justify-content: center;
-      align-items: center;
       min-height: 100vh;
+      max-width: 560px;
+      margin: 0 auto;
       padding: 2rem 1rem;
     }
 
-    .container {
-      width: 100%;
-      max-width: 560px;
-    }
-
     h1 {
-      margin: 0 0 0.5rem;
       font-size: 2rem;
-      font-weight: 700;
       letter-spacing: -0.02em;
     }
 
-    .subtitle {
-      margin: 0 0 1.5rem;
-      color: #4b5563;
+    p {
+      margin-bottom: 1rem;
     }
   `,
 })
-export class Root {}
+export class Root { }

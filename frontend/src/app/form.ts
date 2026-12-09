@@ -5,14 +5,14 @@ import { Component, signal } from '@angular/core';
   template: `
     <form (submit)="onSubmit($event)">
       <input
-        aria-label="URL to shorten"
+        aria-label="URL"
         type="url"
-        placeholder="https://example.com/long-url"
+        placeholder="https://github.com/maxrchung/chng.mx"
         [value]="url()"
         (input)="onInput($event)"
         required
       />
-      <button type="submit" [disabled]="!url().trim()">Shorten</button>
+      <button type="submit">Shorten</button>
     </form>
   `,
   styles: `
@@ -20,44 +20,43 @@ import { Component, signal } from '@angular/core';
       display: flex;
       flex-wrap: wrap;
       gap: 0.75rem;
-      width: 100%;
+    }
+
+    input,
+    button {
+      color: var(--text);
+      background: var(--fg);
+      border: none;
+      outline: none;
+    }
+
+    input:is(:hover, :focus, :active),
+    button:is(:hover, :focus, :active) {
+      color: var(--fg);
+      background: var(--text);
     }
 
     input {
       flex: 1 1 16rem;
       min-width: 0;
       padding: 0.75rem 1rem;
-      font-size: 1rem;
-      color: #111827;
-      background: #ffffff;
-      border: 1px solid #d1d5db;
-      border-radius: 0.5rem;
+      caret-shape: block;
+      caret-color: var(--fg);
     }
 
-    input:focus {
-      outline: 2px solid #2563eb;
-      outline-offset: 1px;
-      border-color: #2563eb;
+    input::placeholder {
+      color: currentColor;
+      opacity: 0.5;
+    }
+
+    input::selection {
+      color: var(--text);
+      background: var(--fg);
     }
 
     button {
       padding: 0.75rem 1.25rem;
-      font-size: 1rem;
-      font-weight: 600;
-      color: #ffffff;
-      background: #2563eb;
-      border: none;
-      border-radius: 0.5rem;
       cursor: pointer;
-    }
-
-    button:hover:not(:disabled) {
-      background: #1d4ed8;
-    }
-
-    button:disabled {
-      background: #9ca3af;
-      cursor: not-allowed;
     }
   `,
 })

@@ -1,18 +1,23 @@
 import { Component, signal } from '@angular/core';
+import { ShortenIcon } from './shorten-icon';
 
 @Component({
+  imports: [ShortenIcon],
   selector: 'mx-form',
   template: `
     <form (submit)="onSubmit($event)">
       <input
         aria-label="URL"
+        name="url"
         type="url"
         placeholder="https://github.com/maxrchung/chng.mx"
         [value]="url()"
         (input)="onInput($event)"
         required
       />
-      <button type="submit">Shorten</button>
+      <button type="submit" aria-label="Shorten">
+        <mx-shorten-icon />
+      </button>
     </form>
   `,
   styles: `
@@ -37,7 +42,7 @@ import { Component, signal } from '@angular/core';
     }
 
     input {
-      flex: 1 1 16rem;
+      flex: 1;
       min-width: 0;
       padding: 0.75rem 1rem;
       caret-shape: block;
@@ -55,7 +60,10 @@ import { Component, signal } from '@angular/core';
     }
 
     button {
-      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
       cursor: pointer;
     }
   `,

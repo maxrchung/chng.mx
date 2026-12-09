@@ -6,8 +6,8 @@ import { Form } from './form';
   selector: 'mx-root',
   template: `
     <main>
-      <h1>CHNG.MX</h1>
-      <p class="subtitle">HOLA. THIS IS LINK SHORTENER.</p>
+      <h1>chng.mx</h1>
+      <p class="subtitle">Hola. This is a link shortener.</p>
       <mx-form />
     </main>
   `,

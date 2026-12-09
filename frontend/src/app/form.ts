@@ -5,7 +5,7 @@ import { ShortenIcon } from './shorten-icon';
   imports: [ShortenIcon],
   selector: 'mx-form',
   template: `
-    <form (submit)="onSubmit($event)">
+    <form novalidate (submit)="onSubmit($event)">
       <input
         aria-label="URL"
         name="url"
@@ -13,7 +13,6 @@ import { ShortenIcon } from './shorten-icon';
         placeholder="https://github.com/maxrchung/chng.mx"
         [value]="url()"
         (input)="onInput($event)"
-        required
       />
       <button type="submit" aria-label="Shorten">
         <mx-shorten-icon />

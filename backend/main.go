@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/json"
 	"errors"
@@ -9,22 +10,23 @@ import (
 	"net/url"
 	"os"
 	"strings"
-	"sync"
 	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 const (
-	idAlphabet = "0123456789abcdefghijklmnopqrstuvwxyz"
-	idLength   = 6
-	maxBodyLen = 4096
-	maxURLLen  = 2048
+	idAlphabet   = "0123456789abcdefghijklmnopqrstuvwxyz"
+	idLength     = 6
+	maxBodyLen   = 4096
+	maxURLLen    = 2048
+	maxIDRetries = 5
 )
 
 var (
-	prod  bool
-	mu    sync.RWMutex
-	links = map[string]string{}
-	ids   = map[string]string{}
+	prod bool
+	db   *pgxpool.Pool
 )
 
 type shortenRequest struct {
@@ -104,23 +106,54 @@ func handleShorten(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	cleanURL, errMsg := validateURL(req.URL)
-	if errMsg != "" {
-		writeJSON(w, http.StatusBadRequest, errorResponse{Error: errMsg})
+	url, err := validateURL(req.URL)
+	if err != "" {
+		writeJSON(w, http.StatusBadRequest, errorResponse{Error: err})
 		return
 	}
 
-	mu.Lock()
-	id, exists := ids[cleanURL]
-	if !exists {
-		id = generateID()
-		for _, taken := links[id]; taken; _, taken = links[id] {
-			id = generateID()
+	var (
+		id     string
+		exists bool
+	)
+
+	for range maxIDRetries {
+		candidate := generateID()
+		err := db.QueryRow(
+			r.Context(),
+			`INSERT INTO links (id, url) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING id`,
+			candidate,
+			url,
+		).Scan(&id)
+
+		if err == nil {
+			break
 		}
-		links[id] = cleanURL
-		ids[cleanURL] = id
+
+		if errors.Is(err, pgx.ErrNoRows) {
+			err = db.QueryRow(r.Context(), `SELECT id FROM links WHERE url = $1`, url).Scan(&id)
+			if err == nil {
+				exists = true
+				break
+			}
+			if errors.Is(err, pgx.ErrNoRows) {
+				continue
+			}
+			log.Printf("shorten lookup error: %v", err)
+			writeJSON(w, http.StatusInternalServerError, errorResponse{Error: "Wait a moment and try again."})
+			return
+		}
+
+		log.Printf("shorten insert error: %v", err)
+		writeJSON(w, http.StatusInternalServerError, errorResponse{Error: "Wait a moment and try again."})
+		return
 	}
-	mu.Unlock()
+
+	if id == "" {
+		log.Printf("shorten failed: exhausted %d ID retries", maxIDRetries)
+		writeJSON(w, http.StatusInternalServerError, errorResponse{Error: "Wait a moment and try again."})
+		return
+	}
 
 	status := http.StatusCreated
 	if exists {
@@ -141,12 +174,15 @@ func handleShorten(w http.ResponseWriter, r *http.Request) {
 func handleRedirect(w http.ResponseWriter, r *http.Request) {
 	id := strings.ToLower(r.PathValue("id"))
 
-	mu.RLock()
-	target, ok := links[id]
-	mu.RUnlock()
-
-	if !ok {
+	var target string
+	err := db.QueryRow(r.Context(), `SELECT url FROM links WHERE id = $1`, id).Scan(&target)
+	if errors.Is(err, pgx.ErrNoRows) {
 		http.NotFound(w, r)
+		return
+	}
+	if err != nil {
+		log.Printf("redirect lookup error: %v", err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 
@@ -177,6 +213,39 @@ func withCORS(next http.Handler) http.Handler {
 
 func main() {
 	prod = os.Getenv("ENV") == "production"
+
+	dbURL := os.Getenv("DATABASE_URL")
+	if dbURL == "" {
+		if prod {
+			log.Fatal("DATABASE_URL must be set in production")
+		}
+		dbURL = "postgres://chngmx:dev@localhost:5432/chngmx?sslmode=disable"
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	pool, err := pgxpool.New(ctx, dbURL)
+	if err != nil {
+		log.Fatalf("unable to create connection pool: %v", err)
+	}
+	defer pool.Close()
+
+	if err := pool.Ping(ctx); err != nil {
+		log.Fatalf("unable to ping database: %v", err)
+	}
+
+	if _, err := pool.Exec(ctx, `
+		CREATE TABLE IF NOT EXISTS links (
+			id         TEXT PRIMARY KEY,
+			url        TEXT NOT NULL UNIQUE,
+			created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+		)
+	`); err != nil {
+		log.Fatalf("unable to initialize schema: %v", err)
+	}
+
+	db = pool
 	port := "8080"
 
 	mux := http.NewServeMux()

@@ -7,7 +7,7 @@ import { Form } from './form';
   template: `
     <main>
       <h1>chng.mx</h1>
-      <p class="subtitle">Hola. This is link shortener.</p>
+      <p class="subtitle">Hola. This is a link shortener.</p>
       <mx-form />
     </main>
   `,

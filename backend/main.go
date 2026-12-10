@@ -17,6 +17,7 @@ const idLength = 6
 var (
 	mu    sync.RWMutex
 	links = map[string]string{}
+	ids   = map[string]string{}
 )
 
 type shortenRequest struct {
@@ -59,20 +60,20 @@ func validateURL(raw string) (string, string) {
 
 	u, err := url.Parse(trimmed)
 	if err != nil {
-		return "", "Enter valid link."
+		return "", "Enter a valid link."
 	}
 
 	if u.Scheme != "http" && u.Scheme != "https" {
-		return "", "Use http or https link."
+		return "", "Use an http or https link."
 	}
 
 	host := strings.ToLower(u.Hostname())
 	if !strings.Contains(host, ".") || strings.HasPrefix(host, ".") || strings.HasSuffix(host, ".") || strings.Contains(host, "..") {
-		return "", "Enter valid link."
+		return "", "Enter a valid link."
 	}
 
 	if host == "chng.mx" || strings.HasSuffix(host, ".chng.mx") {
-		return "", "Already chng.mx link."
+		return "", "Already a chng.mx link."
 	}
 
 	return u.String(), ""
@@ -92,14 +93,23 @@ func handleShorten(w http.ResponseWriter, r *http.Request) {
 	}
 
 	mu.Lock()
-	id := generateID()
-	for _, exists := links[id]; exists; _, exists = links[id] {
+	id, exists := ids[url]
+	if !exists {
 		id = generateID()
+		for _, taken := links[id]; taken; _, taken = links[id] {
+			id = generateID()
+		}
+		links[id] = url
+		ids[url] = id
 	}
-	links[id] = url
 	mu.Unlock()
 
-	writeJSON(w, http.StatusCreated, shortenResponse{
+	status := http.StatusCreated
+	if exists {
+		status = http.StatusOK
+	}
+
+	writeJSON(w, status, shortenResponse{
 		ID:  id,
 		URL: "http://" + r.Host + "/" + id,
 	})

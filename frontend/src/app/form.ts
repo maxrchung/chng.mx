@@ -184,7 +184,7 @@ export class Form {
 
     const trimmed = this.url().trim();
     if (!trimmed) {
-      this.showError('Enter link.');
+      this.showError('Enter a link.');
       return;
     }
 
@@ -194,23 +194,23 @@ export class Form {
     try {
       parsed = new URL(candidate);
     } catch {
-      this.showError('Enter valid link.');
+      this.showError('Enter a valid link.');
       return;
     }
 
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      this.showError('Use http or https link.');
+      this.showError('Use an http or https link.');
       return;
     }
 
     const host = parsed.hostname;
     if (!host.includes('.') || host.startsWith('.') || host.endsWith('.') || host.includes('..')) {
-      this.showError('Enter valid link.');
+      this.showError('Enter a valid link.');
       return;
     }
 
     if (host === 'chng.mx' || host.endsWith('.chng.mx')) {
-      this.showError('Already chng.mx link.');
+      this.showError('Already a chng.mx link.');
       return;
     }
 

@@ -4,6 +4,8 @@ Minimal URL shortener with an Angular frontend and a Go + PostgreSQL backend.
 
 https://chng.mx
 
+<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/2227c64c-3602-4f2e-a10f-10d101d978de" />
+
 ## Structure
 
 - `frontend/` — Angular app (`ng serve` on `http://localhost:4200`)

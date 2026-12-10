@@ -138,7 +138,7 @@ type FormState =
   `,
 })
 export class Form {
-  api = isDevMode() ? 'http://localhost:8080/shorten' : '/shorten';
+  api = isDevMode() ? 'http://localhost:8080/shorten' : 'https://chngmx.up.railway.app/shorten';
   url = signal('');
   state = signal<FormState>({ kind: 'idle' });
   copied = signal(false);

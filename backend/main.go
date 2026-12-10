@@ -177,15 +177,11 @@ func withCORS(next http.Handler) http.Handler {
 
 func main() {
 	prod = os.Getenv("ENV") == "production"
+	port := "8080"
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /shorten", handleShorten)
 	mux.HandleFunc("/{id}", handleRedirect)
-
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
-	}
 
 	server := &http.Server{
 		Addr:              ":" + port,

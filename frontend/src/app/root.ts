@@ -7,7 +7,7 @@ import { Form } from './form';
   template: `
     <main>
       <h1>chng.mx</h1>
-      <p class="subtitle">Hola. This is a link shortener.</p>
+      <p class="subtitle">Hola. This is link shortener.</p>
       <mx-form />
     </main>
   `,
@@ -17,12 +17,11 @@ import { Form } from './form';
       flex-direction: column;
       justify-content: center;
       min-height: 100vh;
-      padding: 1rem;
+      padding: 2rem;
     }
 
     h1 {
       font-size: 2rem;
-      letter-spacing: -0.02em;
     }
 
     p {

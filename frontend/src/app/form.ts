@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, isDevMode, signal } from '@angular/core';
 import { CheckIcon } from './icons/check-icon';
 import { CopyIcon } from './icons/copy-icon';
 import { ShortenIcon } from './icons/shorten-icon';
@@ -8,7 +8,7 @@ type FormState =
   | { kind: 'idle' }
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
-  | { kind: 'success'; shortUrl: string };
+  | { kind: 'success'; url: string };
 
 @Component({
   imports: [ShortenIcon, CopyIcon, CheckIcon, Spinner],
@@ -40,16 +40,16 @@ type FormState =
         }
         @case ('success') {
           <a
-            [href]="current.shortUrl"
+            [href]="current.url"
             target="_blank"
             rel="noopener noreferrer"
           >
-            {{ current.shortUrl }}
+            {{ current.url }}
           </a>
           <button
             type="button"
             [attr.aria-label]="copied() ? 'Copied' : 'Copy link'"
-            (click)="onCopy(current.shortUrl)"
+            (click)="onCopy(current.url)"
           >
             @if (copied()) {
               <mx-check-icon />
@@ -138,6 +138,7 @@ type FormState =
   `,
 })
 export class Form {
+  api = isDevMode() ? 'http://localhost:8080/shorten' : '/shorten';
   url = signal('');
   state = signal<FormState>({ kind: 'idle' });
   copied = signal(false);
@@ -156,8 +157,8 @@ export class Form {
     }
   }
 
-  onCopy(shortUrl: string): void {
-    navigator.clipboard?.writeText(shortUrl);
+  onCopy(url: string): void {
+    navigator.clipboard?.writeText(url);
     this.copied.set(true);
     clearTimeout(this.copyTimer);
     this.copyTimer = setTimeout(() => {
@@ -174,7 +175,7 @@ export class Form {
     }
   }
 
-  onSubmit(event: SubmitEvent): void {
+  async onSubmit(event: SubmitEvent) {
     event.preventDefault();
 
     if (this.state().kind === 'loading') {
@@ -218,9 +219,27 @@ export class Form {
     this.copied.set(false);
     this.state.set({ kind: 'loading' });
 
-    // TODO: replace with Go API call using parsed.href
-    setTimeout(() => {
-      this.state.set({ kind: 'success', shortUrl: 'https://chng.mx/abc123' });
-    }, 1000);
+    const minDelay = new Promise((resolve) => setTimeout(resolve, 1000));
+
+    try {
+      const res = await fetch(this.api, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: parsed.href }),
+      });
+
+      const data: { url?: string; error?: string } = await res.json();
+      await minDelay;
+
+      if (!res.ok || !data?.url) {
+        this.showError(data?.error ?? 'Failed to shorten link.');
+        return;
+      }
+
+      this.state.set({ kind: 'success', url: data.url });
+    } catch {
+      await minDelay;
+      this.showError('Failed to shorten link.');
+    }
   }
 }

@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
-import { CheckIcon } from './check-icon';
-import { CopyIcon } from './copy-icon';
-import { ShortenIcon } from './shorten-icon';
+import { CheckIcon } from './icons/check-icon';
+import { CopyIcon } from './icons/copy-icon';
+import { ShortenIcon } from './icons/shorten-icon';
 import { Spinner } from './spinner';
 
 type FormState =

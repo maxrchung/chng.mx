@@ -24,6 +24,7 @@ type shortenRequest struct {
 }
 
 type shortenResponse struct {
+	ID  string `json:"id"`
 	URL string `json:"url"`
 }
 
@@ -99,6 +100,7 @@ func handleShorten(w http.ResponseWriter, r *http.Request) {
 	mu.Unlock()
 
 	writeJSON(w, http.StatusCreated, shortenResponse{
+		ID:  id,
 		URL: "http://" + r.Host + "/" + id,
 	})
 }

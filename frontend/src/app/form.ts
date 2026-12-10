@@ -8,7 +8,7 @@ type FormState =
   | { kind: 'idle' }
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
-  | { kind: 'success'; url: string };
+  | { kind: 'success'; id: string; url: string };
 
 @Component({
   imports: [ShortenIcon, CopyIcon, CheckIcon, Spinner],
@@ -44,7 +44,7 @@ type FormState =
             target="_blank"
             rel="noopener noreferrer"
           >
-            {{ current.url }}
+            chng.mx/{{ current.id }}
           </a>
           <button
             type="button"
@@ -228,15 +228,15 @@ export class Form {
         body: JSON.stringify({ url: parsed.href }),
       });
 
-      const data: { url?: string; error?: string } = await res.json();
+      const data: { id?: string; url?: string; error?: string } = await res.json();
       await minDelay;
 
-      if (!res.ok || !data?.url) {
+      if (!res.ok || !data?.id || !data?.url) {
         this.showError(data?.error ?? 'Failed to shorten link.');
         return;
       }
 
-      this.state.set({ kind: 'success', url: data.url });
+      this.state.set({ kind: 'success', id: data.id, url: data.url });
     } catch {
       await minDelay;
       this.showError('Failed to shorten link.');

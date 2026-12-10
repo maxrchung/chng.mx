@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"errors"
+	"io/fs"
 	"log"
 	"net/http"
 	"net/url"
@@ -248,9 +249,20 @@ func main() {
 	db = pool
 	port := "8080"
 
+	staticFS := os.DirFS("static")
+	fileServer := http.FileServerFS(staticFS)
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /shorten", handleShorten)
-	mux.HandleFunc("/{id}", handleRedirect)
+	mux.HandleFunc("GET /{id}", func(w http.ResponseWriter, r *http.Request) {
+		id := r.PathValue("id")
+		if info, err := fs.Stat(staticFS, id); err == nil && !info.IsDir() {
+			fileServer.ServeHTTP(w, r)
+			return
+		}
+		handleRedirect(w, r)
+	})
+	mux.Handle("GET /", fileServer)
 
 	server := &http.Server{
 		Addr:              ":" + port,

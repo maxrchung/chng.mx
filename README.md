@@ -8,6 +8,7 @@ https://chng.mx
 
 - `frontend/` — Angular app (`ng serve` on `http://localhost:4200`)
 - `backend/` — Go HTTP API (`http://localhost:8080`) and Postgres `compose.yaml`
+- `Dockerfile` — Multi-stage production build combining `frontend/` and `backend/` into a single server on port `8080`
 
 ## Local Development
 

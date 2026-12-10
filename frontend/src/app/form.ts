@@ -188,6 +188,11 @@ export class Form {
       return;
     }
 
+    if (trimmed.length > 2048) {
+      this.showError('Enter a link under 2048 characters.');
+      return;
+    }
+
     const candidate = /^[a-zA-Z][a-zA-Z\d+-]*:/.test(trimmed) ? trimmed : `https://${trimmed}`;
 
     let parsed: URL;
@@ -199,7 +204,7 @@ export class Form {
     }
 
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      this.showError('Use an http or https link.');
+      this.showError('Enter an http or https link.');
       return;
     }
 
@@ -210,7 +215,7 @@ export class Form {
     }
 
     if (host === 'chng.mx' || host.endsWith('.chng.mx')) {
-      this.showError('Already a chng.mx link.');
+      this.showError('Enter a link outside of chng.mx.');
       return;
     }
 
@@ -232,14 +237,14 @@ export class Form {
       await minDelay;
 
       if (!res.ok || !data?.id || !data?.url) {
-        this.showError(data?.error ?? 'Failed to shorten link.');
+        this.showError(data?.error ?? 'Wait a moment and try again.');
         return;
       }
 
       this.state.set({ kind: 'success', id: data.id, url: data.url });
     } catch {
       await minDelay;
-      this.showError('Failed to shorten link.');
+      this.showError('Wait a moment and try again.');
     }
   }
 }

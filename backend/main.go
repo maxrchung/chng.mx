@@ -90,6 +90,7 @@ func validateURL(raw string) (string, string) {
 		return "", "Enter a link outside of chng.mx."
 	}
 
+	u.Host = strings.ToLower(u.Host)
 	return u.String(), ""
 }
 
@@ -161,14 +162,14 @@ func handleShorten(w http.ResponseWriter, r *http.Request) {
 		status = http.StatusOK
 	}
 
-	scheme := "http"
+	shortURL := "http://" + r.Host + "/" + id
 	if prod {
-		scheme = "https"
+		shortURL = "https://chng.mx/" + id
 	}
 
 	writeJSON(w, status, shortenResponse{
 		ID:  id,
-		URL: scheme + "://" + r.Host + "/" + id,
+		URL: shortURL,
 	})
 }
 
@@ -187,6 +188,7 @@ func handleRedirect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	w.Header().Set("Cache-Control", "public, max-age=3600")
 	http.Redirect(w, r, target, http.StatusPermanentRedirect)
 }
 
@@ -254,9 +256,14 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /shorten", handleShorten)
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "public, max-age=3600")
+		fileServer.ServeHTTP(w, r)
+	})
 	mux.HandleFunc("GET /{id}", func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
 		if info, err := fs.Stat(staticFS, id); err == nil && !info.IsDir() {
+			w.Header().Set("Cache-Control", "public, max-age=3600")
 			fileServer.ServeHTTP(w, r)
 			return
 		}

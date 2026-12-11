@@ -157,13 +157,15 @@ export class Form {
     }
   }
 
-  onCopy(url: string): void {
-    navigator.clipboard?.writeText(url);
-    this.copied.set(true);
-    clearTimeout(this.copyTimer);
-    this.copyTimer = setTimeout(() => {
-      this.copied.set(false);
-    }, 3000);
+  async onCopy(url: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(url);
+      this.copied.set(true);
+      clearTimeout(this.copyTimer);
+      this.copyTimer = setTimeout(() => {
+        this.copied.set(false);
+      }, 3000);
+    } catch {}
   }
 
   onInput(event: Event): void {

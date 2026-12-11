@@ -15,6 +15,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"golang.org/x/time/rate"
 )
 
 const (
@@ -26,8 +27,9 @@ const (
 )
 
 var (
-	prod bool
-	db   *pgxpool.Pool
+	prod    bool
+	db      *pgxpool.Pool
+	limiter = rate.NewLimiter(1, 5)
 )
 
 type shortenRequest struct {
@@ -95,6 +97,11 @@ func validateURL(raw string) (string, string) {
 }
 
 func handleShorten(w http.ResponseWriter, r *http.Request) {
+	if !limiter.Allow() {
+		writeJSON(w, http.StatusTooManyRequests, errorResponse{Error: "Wait a moment and try again."})
+		return
+	}
+
 	r.Body = http.MaxBytesReader(w, r.Body, maxBodyLen)
 
 	var req shortenRequest
